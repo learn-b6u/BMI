@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="طيبي بشار">
+<meta name="copyright" content="جميع الحقوق محفوظة © 2026 طيبي بشار">
+<title>BMI & Calories — مؤشر كتلة الجسم والسعرات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#edf3f1;--card:#fff;--ink:#12302b;--muted:#5a736d;--accent:#0f766e;--accent-ink:#fff;--line:#d3e1dd;--soft:#e4efec;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1a18;--card:#132523;--ink:#e6f2ef;--muted:#93aca6;--accent:#4fd1c0;--accent-ink:#06211d;--line:#25403c;--soft:#1b3330}}
+:root[data-theme="dark"]{--bg:#0c1a18;--card:#132523;--ink:#e6f2ef;--muted:#93aca6;--accent:#4fd1c0;--accent-ink:#06211d;--line:#25403c;--soft:#1b3330}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.6}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+h1{font-size:clamp(1.5rem,5vw,2.1rem);font-weight:800;margin:0;line-height:1.25}
+.sub{color:var(--muted);margin:4px 0 0;font-size:.95rem}
+.lang{display:flex;background:var(--soft);border-radius:999px;padding:3px;flex:none}
+.lang button{border:0;background:none;color:var(--muted);font:inherit;font-weight:600;padding:4px 14px;border-radius:999px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.full{grid-column:1/-1}
+label,.lbl{display:block;font-weight:600;font-size:.92rem;margin-bottom:6px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{font:inherit;font-weight:600;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+:is(button,input,select):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.go{width:100%;margin-top:18px;min-height:50px;font:inherit;font-size:1.05rem;font-weight:800;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.err{color:#d6453a;font-weight:600;margin:12px 0 0;min-height:1.4em}
+#res[hidden]{display:none}
+.bmi-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.bmi-num{font-size:3.4rem;font-weight:800;line-height:1}
+.cat{font-weight:800;font-size:1.2rem}
+.gauge{direction:ltr;position:relative;margin:26px 0 6px}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden}
+.bar i{display:block}
+.mark{position:absolute;top:-8px;width:4px;height:30px;border-radius:2px;background:var(--ink);transform:translateX(-50%);transition:left .6s ease}
+.ticks{direction:ltr;display:flex;justify-content:space-between;color:var(--muted);font-size:.78rem;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:18px}
+.stat{background:var(--soft);border-radius:12px;padding:14px}
+.stat b{display:block;font-size:1.6rem;font-weight:800;line-height:1.2}
+.stat span{color:var(--muted);font-size:.88rem}
+.goals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.goal{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.goal.on{border:2px solid var(--accent);background:var(--soft)}
+.goal b{display:block;font-size:1.35rem;font-weight:800}
+.goal span{font-size:.85rem;color:var(--muted)}
+.note{color:var(--muted);font-size:.85rem;margin:14px 0 0}
+h2{font-size:1.1rem;margin:0 0 4px}
+
+/* Copyright & Support Chooser */
+.site-footer{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.88rem;display:flex;flex-direction:column;align-items:center;gap:12px}
+.site-footer strong{color:var(--ink)}
+.support-wrap{position:relative;display:inline-flex;flex-direction:column;align-items:center}
+.support-btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.08);transition:transform .15s ease,opacity .15s ease}
+.support-btn:hover{transform:translateY(-1px);opacity:.94}
+.support-menu{display:none;flex-direction:column;gap:8px;width:min(270px,90vw);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;box-shadow:0 12px 28px rgba(0,0,0,.16)}
+.support-menu.open{display:flex}
+.support-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:700;font-size:.86rem;border:1px solid var(--line);background:none;font-family:inherit;cursor:pointer;transition:transform .12s ease}
+.support-opt:hover{transform:translateY(-1px)}
+.support-opt.binance{background:#FCD535;color:#181A20;border-color:#e5be22}
+.support-opt.botrix{background:#2563eb;color:#fff;border-color:#1d4ed8}
+.support-opt.paypal{background:#0070ba;color:#fff;border-color:#005ea6}
+
+/* Modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal-backdrop.open{display:flex}
+.modal-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:380px;width:100%;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.28)}
+.modal-card h3{margin:0 0 8px;font-size:1.1rem}
+.modal-card p{margin:0 0 14px;color:var(--muted);font-size:.9rem}
+.mail-chip{direction:ltr;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px;font-weight:700;color:var(--ink);margin-bottom:12px;user-select:all;word-break:break-all}
+.modal-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.m-btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;font-size:.86rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.m-btn.primary{background:#0070ba;color:#fff;border-color:#005ea6}
+
+@media (max-width:520px){.grid{grid-template-columns:1fr}.goals{grid-template-columns:1fr}.bmi-num{font-size:2.8rem}}
+@media print{.lang,.go,.site-footer,.modal-backdrop{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1 id="t-title"></h1><p class="sub" id="t-sub"></p></div>
+  <div class="lang" role="group" aria-label="Language">
+    <button id="ar" aria-pressed="true">عربي</button><button id="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+
+<section class="card">
+  <div class="grid">
+    <div class="full"><span class="lbl" id="t-sex"></span>
+      <div class="seg"><button id="male" aria-pressed="true"></button><button id="female" aria-pressed="false"></button></div></div>
+    <div><label for="age" id="t-age"></label><input id="age" type="number" inputmode="numeric" min="15" max="100" value="30"></div>
+    <div><label for="h" id="t-h"></label><input id="h" type="number" inputmode="decimal" min="100" max="250" value="170"></div>
+    <div><label for="w" id="t-w"></label><input id="w" type="number" inputmode="decimal" min="30" max="300" value="70"></div>
+    <div><label for="act" id="t-act"></label><select id="act"></select></div>
+  </div>
+  <button class="go" id="calc"></button>
+  <p class="err" id="err" role="alert"></p>
+</section>
+
+<div id="res" hidden>
+  <section class="card">
+    <h2 id="t-bmi"></h2>
+    <div class="bmi-top"><span class="bmi-num" id="bmi"></span><span class="cat" id="cat"></span></div>
+    <div class="gauge"><div class="bar">
+      <i style="width:17.3%;background:#5aa9e6"></i><i style="width:25%;background:#2fb67c"></i><i style="width:19.2%;background:#f2b441"></i><i style="width:38.5%;background:#e5654f"></i>
+    </div><div class="mark" id="mark" style="left:0"></div></div>
+    <div class="ticks"><span>14</span><span>18.5</span><span>25</span><span>30</span><span>40</span></div>
+    <div class="stats">
+      <div class="stat"><b id="ideal"></b><span id="t-ideal"></span></div>
+      <div class="stat"><b id="diff"></b><span id="t-diff"></span></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2 id="t-cal"></h2>
+    <div class="stats">
+      <div class="stat"><b id="bmr"></b><span id="t-bmr"></span></div>
+      <div class="stat"><b id="tdee"></b><span id="t-tdee"></span></div>
+    </div>
+    <div class="goals" id="goals"></div>
+    <p class="note" id="t-note"></p>
+  </section>
+</div>
+
+<footer class="site-footer">
+  <div class="support-wrap" id="supportWrap">
+    <div class="support-menu" id="supportMenu" role="menu">
+      <a href="https://app.binance.com/uni-qr/Cj8AoJjB" target="_blank" rel="noopener noreferrer" class="support-opt binance" role="menuitem">
+        <span>Binance Pay</span>
+        <span>↗</span>
+      </a>
+      <a href="https://botrix.live/y/@foxydz94/tip" target="_blank" rel="noopener noreferrer" class="support-opt botrix" role="menuitem">
+        <span>Botrix Tip</span>
+        <span>↗</span>
+      </a>
+      <button type="button" class="support-opt paypal" id="paypalOptBtn" role="menuitem">
+        <span>PayPal</span>
+        <span>✉</span>
+      </button>
+    </div>
+    <button type="button" class="support-btn" id="supportBtn" aria-expanded="false" aria-controls="supportMenu">
+      <span>💛</span>
+      <span id="t-support"></span>
+      <span id="supportArrow">▴</span>
+    </button>
+  </div>
+  <div id="t-copy"></div>
+</footer>
+</main>
+
+<div class="modal-backdrop" id="ppModal" role="dialog" aria-modal="true" aria-labelledby="ppTitle">
+  <div class="modal-card">
+    <h3 id="ppTitle"></h3>
+    <p id="ppDesc"></p>
+    <div class="mail-chip">infotaibi94@gmail.com</div>
+    <div class="modal-actions">
+      <button type="button" class="m-btn" id="ppCopyBtn"></button>
+      <a href="https://www.paypal.com/myaccount/transfer/send" target="_blank" rel="noopener noreferrer" class="m-btn primary" id="ppGoBtn"></a>
+      <button type="button" class="m-btn" id="ppCloseBtn"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+/*!
+ * BMI & Calories — مؤشر كتلة الجسم والسعرات
+ * حقوق النشر والتطوير © 2026 طيبي بشار - جميع الحقوق محفوظة
+ */
+var L={
+ar:{dir:"rtl",title:"مؤشر كتلة الجسم والسعرات",sub:"احسب BMI والوزن المثالي واحتياجك اليومي من السعرات",sex:"الجنس",male:"ذكر",female:"أنثى",age:"العمر (سنة)",h:"الطول (سم)",w:"الوزن (كغ)",act:"مستوى النشاط",calc:"احسب النتيجة",
+acts:["خامل (عمل مكتبي، بلا رياضة)","نشاط خفيف (1–3 أيام رياضة أسبوعيًا)","نشاط متوسط (3–5 أيام رياضة أسبوعيًا)","نشاط عالٍ (6–7 أيام رياضة أسبوعيًا)","نشاط شديد (عمل بدني + تمارين)"],
+cats:["نحافة","وزن طبيعي","وزن زائد","سمنة"],bmi:"مؤشر كتلة الجسم (BMI)",ideal:"النطاق المثالي للوزن",kg:"كغ",
+diffLose:"عليك إنقاص حوالي",diffGain:"عليك زيادة حوالي",diffOk:"وزنك ضمن النطاق المثالي",diffT:"الفرق للوصول إلى النطاق",
+cal:"احتياجك اليومي من السعرات",bmr:"معدل الأيض الأساسي (BMR)",tdee:"السعرات للحفاظ على وزنك",kcal:"سعرة/يوم",
+lose:"إنقاص الوزن",keep:"تثبيت الوزن",gain:"زيادة الوزن",
+note:"الحساب بمعادلة Mifflin-St Jeor، وهو تقدير عام وليس تشخيصًا طبيًا. استشر مختصًا قبل أي حمية، خصوصًا مع الأمراض المزمنة أو الحمل. تم رفع الحد الأدنى للسعرات إلى مستوى آمن.",
+e1:"أدخل قيمًا صحيحة للعمر والطول والوزن.",
+support:"ادعم المطور",
+ppTitle:"إرسال دعم عبر PayPal",
+ppDesc:"أرسل الدعم إلى حساب بايبال عبر البريد الإلكتروني التالي:",
+ppCopy:"نسخ البريد",ppCopied:"تم النسخ ✓",ppGo:"فتح PayPal ↗",ppClose:"إغلاق",
+copyright:"جميع الحقوق محفوظة © 2026 طيبي بشار"},
+en:{dir:"ltr",title:"BMI & Calories",sub:"Work out your BMI, ideal weight range and daily calorie needs",sex:"Sex",male:"Male",female:"Female",age:"Age (years)",h:"Height (cm)",w:"Weight (kg)",act:"Activity level",calc:"Calculate",
+acts:["Sedentary (desk job, no exercise)","Light (1–3 workouts a week)","Moderate (3–5 workouts a week)","High (6–7 workouts a week)","Very high (physical job + training)"],
+cats:["Underweight","Healthy weight","Overweight","Obese"],bmi:"Body Mass Index (BMI)",ideal:"Ideal weight range",kg:"kg",
+diffLose:"You would need to lose about",diffGain:"You would need to gain about",diffOk:"Your weight is within the ideal range",diffT:"Gap to the ideal range",
+cal:"Your daily calorie needs",bmr:"Basal metabolic rate (BMR)",tdee:"Calories to maintain weight",kcal:"kcal/day",
+lose:"Lose weight",keep:"Maintain",gain:"Gain weight",
+note:"Calculated with the Mifflin-St Jeor equation. This is a general estimate, not medical advice. Check with a professional before any diet, especially with a medical condition or pregnancy. Targets are kept above a safe minimum.",
+e1:"Enter valid values for age, height and weight.",
+support:"Support Developer",
+ppTitle:"Send Support via PayPal",
+ppDesc:"Send support to this PayPal email address:",
+ppCopy:"Copy Email",ppCopied:"Copied ✓",ppGo:"Open PayPal ↗",ppClose:"Close",
+copyright:"All rights reserved © 2026 Taibi Bachar"}
+};
+var F=[1.2,1.375,1.55,1.725,1.9], lang="ar", sex="male", $=function(i){return document.getElementById(i)};
+
+function fmt(n){return Math.round(n).toLocaleString(lang==="ar"?"ar-EG":"en-US")}
+function dec(n){return n.toLocaleString(lang==="ar"?"ar-EG":"en-US",{minimumFractionDigits:1,maximumFractionDigits:1})}
+
+function texts(){
+  var t=L[lang], d=document.documentElement;
+  d.lang=lang; d.dir=t.dir;
+  $("t-title").textContent=t.title; $("t-sub").textContent=t.sub; $("t-sex").textContent=t.sex;
+  $("male").textContent=t.male; $("female").textContent=t.female;
+  $("t-age").textContent=t.age; $("t-h").textContent=t.h; $("t-w").textContent=t.w; $("t-act").textContent=t.act;
+  $("calc").textContent=t.calc;
+  var s=$("act"), cur=s.selectedIndex<0?1:s.selectedIndex; s.innerHTML="";
+  t.acts.forEach(function(a,i){var o=document.createElement("option");o.value=i;o.textContent=a;s.appendChild(o)});
+  s.selectedIndex=cur;
+  $("ar").setAttribute("aria-pressed",lang==="ar"); $("en").setAttribute("aria-pressed",lang==="en");
+  $("t-bmi").textContent=t.bmi; $("t-ideal").textContent=t.ideal; $("t-diff").textContent=t.diffT;
+  $("t-cal").textContent=t.cal; $("t-bmr").textContent=t.bmr; $("t-tdee").textContent=t.tdee; $("t-note").textContent=t.note;
+  $("t-support").textContent=t.support;
+  $("ppTitle").textContent=t.ppTitle; $("ppDesc").textContent=t.ppDesc;
+  $("ppCopyBtn").textContent=t.ppCopy; $("ppGoBtn").textContent=t.ppGo; $("ppCloseBtn").textContent=t.ppClose;
+  $("t-copy").innerHTML=t.copyright.replace(/(طيبي بشار|Taibi Bachar)/,"<strong>$1</strong>");
+  document.title=t.title;
+  if(!$("res").hidden) calc(true);
+}
+
+function calc(quiet){
+  var t=L[lang], age=+$("age").value, h=+$("h").value, w=+$("w").value;
+  if(!(age>=15&&age<=100&&h>=100&&h<=250&&w>=30&&w<=300)){
+    $("err").textContent=t.e1; $("res").hidden=true; return;
+  }
+  $("err").textContent="";
+  var m=h/100, bmi=w/(m*m);
+  var ci=bmi<18.5?0:bmi<25?1:bmi<30?2:3;
+  $("bmi").textContent=dec(bmi); $("cat").textContent=t.cats[ci];
+  $("cat").style.color=["#3d8fd1","#1f9a67","#c98a14","#d6453a"][ci];
+  $("mark").style.left=(Math.min(Math.max((bmi-14)/26,0),1)*100)+"%";
+  var lo=18.5*m*m, hi=24.9*m*m;
+  $("ideal").textContent=dec(lo)+" – "+dec(hi)+" "+t.kg;
+  var df=$("diff");
+  if(w>hi) df.textContent=t.diffLose+" "+dec(w-hi)+" "+t.kg;
+  else if(w<lo) df.textContent=t.diffGain+" "+dec(lo-w)+" "+t.kg;
+  else df.textContent=t.diffOk;
+  df.style.fontSize="1.1rem";
+  var bmr=10*w+6.25*h-5*age+(sex==="male"?5:-161);
+  var tdee=bmr*F[+$("act").value], floor=sex==="male"?1500:1200;
+  $("bmr").textContent=fmt(bmr)+" "+t.kcal; $("tdee").textContent=fmt(tdee)+" "+t.kcal;
+  var g=[[t.lose,Math.max(tdee-500,floor)],[t.keep,tdee],[t.gain,tdee+300]];
+  var on=bmi>=25?0:bmi<18.5?2:1;
+  $("goals").innerHTML=g.map(function(x,i){return '<div class="goal'+(i===on?' on':'')+'"><b>'+fmt(x[1])+'</b><span>'+x[0]+' · '+t.kcal+'</span></div>'}).join("");
+  $("res").hidden=false;
+  if(!quiet) $("res").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+$("calc").onclick=function(){calc(false)};
+["age","h","w"].forEach(function(i){$(i).addEventListener("keydown",function(e){if(e.key==="Enter")calc(false)})});
+$("ar").onclick=function(){lang="ar";texts()};
+$("en").onclick=function(){lang="en";texts()};
+["male","female"].forEach(function(s){$(s).onclick=function(){sex=s;$("male").setAttribute("aria-pressed",s==="male");$("female").setAttribute("aria-pressed",s==="female");if(!$("res").hidden)calc(true)}});
+$("act").addEventListener("change",function(){if(!$("res").hidden)calc(true)});
+
+var supportBtn=$("supportBtn"), supportMenu=$("supportMenu"), supportArrow=$("supportArrow");
+if(supportBtn&&supportMenu){
+  supportBtn.addEventListener("click",function(e){
+    e.stopPropagation();
+    var open=supportMenu.classList.toggle("open");
+    supportBtn.setAttribute("aria-expanded",open?"true":"false");
+    if(supportArrow)supportArrow.textContent=open?"▾":"▴";
+  });
+  document.addEventListener("click",function(e){
+    if(!e.target.closest("#supportWrap")){
+      supportMenu.classList.remove("open");
+      supportBtn.setAttribute("aria-expanded","false");
+      if(supportArrow)supportArrow.textContent="▴";
+    }
+  });
+}
+
+var ppModal=$("ppModal"), paypalOptBtn=$("paypalOptBtn"), ppCloseBtn=$("ppCloseBtn"), ppCopyBtn=$("ppCopyBtn");
+if(paypalOptBtn&&ppModal){
+  paypalOptBtn.addEventListener("click",function(){
+    ppModal.classList.add("open");
+  });
+}
+if(ppCloseBtn&&ppModal){
+  ppCloseBtn.addEventListener("click",function(){ppModal.classList.remove("open")});
+  ppModal.addEventListener("click",function(e){if(e.target===ppModal)ppModal.classList.remove("open")});
+}
+if(ppCopyBtn){
+  ppCopyBtn.addEventListener("click",function(){
+    var mail="infotaibi94@gmail.com";
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(mail).catch(function(){});
+    }
+    ppCopyBtn.textContent=L[lang].ppCopied;
+    setTimeout(function(){ppCopyBtn.textContent=L[lang].ppCopy},1800);
+  });
+}
+
+texts();
+</script>
+</body>
+</html>
